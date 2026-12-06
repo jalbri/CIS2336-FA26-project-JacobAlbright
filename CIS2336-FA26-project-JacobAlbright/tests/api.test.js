@@ -27,11 +27,18 @@ test('Express website and booking endpoints (requires npm install)', { skip: !cr
     const index = await fetch(base);
     assert.equal(index.status, 200);
     assert.match(await index.text(), /UH Sugar Land/);
+    for (const asset of ['/FAQ.html', '/roombooking.html', '/reference.html', '/styles.css', '/script.js', '/assets/favicon.svg']) {
+      const response = await fetch(base + asset);
+      assert.equal(response.status, 200, `${asset} should be served by Express`);
+    }
     const rooms = await read('/api/rooms');
     assert.equal(rooms.body.rooms.length, 5);
     const query = new URLSearchParams({ room: booking.room, date: booking.date,
       startTime: booking.startTime, endTime: booking.endTime });
     assert.equal((await read('/api/availability?' + query)).body.available, true);
+    const invalidQuery = await read('/api/availability?room=Room%209&date=bad&startTime=10:00&endTime=11:00');
+    assert.equal(invalidQuery.response.status, 400);
+    assert.ok(invalidQuery.body.errors.room);
     const invalid = await read('/api/bookings', { method: 'POST',
       headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...booking, email: 'invalid@gmail.com' }) });
     assert.equal(invalid.response.status, 422);
@@ -67,6 +74,10 @@ test('Express website and booking endpoints (requires npm install)', { skip: !cr
       method: 'POST', headers: { 'content-type': 'application/json' }, body: '{broken'
     });
     assert.equal(badJson.status, 400);
+    const missingPage = await fetch(base + '/booking/confirmation/not-a-real-id');
+    assert.equal(missingPage.status, 404);
+    const missingRoute = await read('/api/not-an-endpoint');
+    assert.equal(missingRoute.response.status, 404);
   } finally {
     await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
   }

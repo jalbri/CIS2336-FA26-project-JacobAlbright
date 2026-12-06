@@ -1,129 +1,172 @@
-# UH Sugar Land Student Center — Web Project (Phases 2 & 3)
+# UH Sugar Land Student Center — CIS 2336 Final Web Project
 
-**Course:** CIS 2336, Fall 2026  
 **Developer:** Jacob Albright  
-**Contact:** jlalbright@CougarNet.UH.EDU
+**UH email:** jlalbright@CougarNet.UH.EDU  
+**Course:** CIS 2336 · Fall 2026  
+**Technologies:** HTML, CSS, client-side JavaScript, Node.js 20+, Express 5
 
-**Project status:** Front end and Express backend demonstration implemented.
+## Project overview
 
-This is an **individual class project**, based on the September 21, 2026 Planning & Design document. It imagines a future UH Sugar Land Student Center. **It is not an official UH website or reservation service.**
+A responsive, student-created website imagining a new UH Sugar Land Student Center. Students can browse five proposed rooms, check availability, and submit a **demonstration** room booking. The browser sends GET and POST requests to an Express server that validates the request and prevents time conflicts.
 
-## Project structure
+**This is a class project, not an official UH website.** The rooms and bookings are illustrative, and the application does not reserve real campus facilities. Demo bookings are kept **in memory** and disappear when the Node.js server restarts.
+
+## Features
+
+- **Home:** responsive, JavaScript-controlled mobile navigation; introduction; student-center highlights; developer contact.
+- **FAQ:** five accessible collapsible questions.
+- **Book a Room:** five room choices; required contact, date, and time fields; inline client-side validation; GET availability check; POST booking; immediate confirmation or decline.
+- **References:** information sources, photo credits, technical documentation, and development notes.
+- **Backend:** Express HTTP routing, static front-end hosting, request-body parsing, independent server validation, time-overlap checking, and server-generated confirmation/decline pages.
+
+## Project folder structure
 
 ```text
 CIS2336-FA26-project-JacobAlbright/
 ├── frontend/
-│   ├── index.html             Home, navigation and developer contact
-│   ├── FAQ.html               Five expandable questions
-│   ├── roombooking.html       Five-room booking form
-│   ├── reference.html         Sources and development notes
-│   ├── styles.css             Shared responsive CSS
-│   ├── script.js              Navigation, FAQs, validation and fetch calls
+│   ├── index.html                  Home
+│   ├── FAQ.html                    Five collapsible FAQs
+│   ├── roombooking.html            Five-room booking form
+│   ├── reference.html              Sources and media credits
+│   ├── styles.css                  Shared responsive design
+│   ├── script.js                   Navigation, FAQ, validation, fetch
 │   └── assets/favicon.svg
 ├── backend/
-│   ├── app.js                 Express entry point, middleware, static files
-│   ├── routes/bookingRoutes.js
-│   ├── controllers/bookingController.js
-│   ├── middleware/validation.js
-│   ├── services/bookingStore.js
-│   └── views/resultPage.js
+│   ├── app.js                      Express entry point and middleware
+│   ├── routes/bookingRoutes.js     HTTP route definitions
+│   ├── controllers/bookingController.js  HTTP request and result handling
+│   ├── middleware/validation.js    Server-side form and date/time rules
+│   ├── services/bookingStore.js    In-memory bookings and overlap checks
+│   └── views/resultPage.js        Confirmation and decline HTML
 ├── tests/
-│   ├── validation.test.js     Validation, conflict and controller unit tests
-│   └── api.test.js            Full HTTP integration test (after npm install)
-├── package.json
+│   ├── validation.test.js          Unit tests of rules and storage
+│   ├── api.test.js                 HTTP API and static page checks
+│   └── site.test.js                Front-end page and local link checks
+├── package.json                   Scripts and Express dependency
+├── package-lock.json              Created by npm install, if committed
 ├── .gitignore
 └── README.md
 ```
 
-## First-time setup (Windows / VS Code)
+## Requirements and setup
 
-1. Install Node.js 20 or newer from https://nodejs.org/ if needed.
-2. Extract this ZIP. Open **CIS2336-FA26-project-JacobAlbright** as a folder in VS Code.
-3. Open **Terminal > New Terminal**. Make sure the terminal is in the folder containing `package.json`.
-4. Enter:
+1. Install **Node.js 20 or newer**: https://nodejs.org/ .
+2. Open the project folder containing `package.json` in **VS Code**.
+3. Open **Terminal → New Terminal** and run:
 
 ```powershell
 npm.cmd install
+npm.cmd test
 npm.cmd start
 ```
 
-5. Wait until the terminal displays `UH Sugar Land Student Center demo is running at http://localhost:8080`.
-6. Open **http://localhost:8080** in Chrome. Use the normal website navigation.
-7. Stop the server with **Ctrl+C** in the terminal. To run it again later, use `npm.cmd start`.
+4. Look for: `UH Sugar Land Student Center demo is running at http://localhost:8080`
+5. Open **http://localhost:8080** in your browser. Use the site links to explore the pages.
+6. Leave the server terminal open while testing. Press **Ctrl+C** to stop it.
 
-**Important:** In Windows PowerShell, use `npm.cmd` as shown; this avoids PowerShell execution-policy errors when invoking the `npm.ps1` shim. Do not open `frontend/index.html` by double-clicking, and do not use Live Server for booking testing. The JavaScript must contact the Express server at `localhost:8080`. Internet access is needed once for `npm.cmd install` and for the externally hosted sample images/fonts.
+`npm.cmd` is used because Windows PowerShell sometimes blocks the `npm.ps1` script. On macOS/Linux or in a configured terminal, use `npm install`, `npm test`, and `npm start` instead. `npm run dev` runs Node.js in watch mode.
 
-If port 8080 is busy, set the `PORT` environment variable and restart (PowerShell: `$env:PORT=3000; npm.cmd start`). Then use the matching URL.
+**Do not launch the booking form with `file://` or VS Code Live Server.** It needs the Express server to respond to `/api/...` requests. Images and fonts hosted remotely may require internet connectivity.
 
-## What the backend does
+### Troubleshooting
 
-- **Express server:** Serves all existing HTML, CSS, JavaScript and SVG files from `frontend/`.
-- **GET `/api/rooms`:** Returns five room names/descriptions.
-- **GET `/api/availability`:** Receives `room`, `date`, `startTime`, `endTime` as query parameters. Returns `available: true` or `false`, and a message. Invalid queries receive HTTP 400.
-- **POST `/api/bookings`:** Accepts JSON (from JavaScript `fetch`) or URL-encoded form data. Checks all form data again on the server. Valid bookings return HTTP **201** with a reference number and confirmation URL. Invalid data returns HTTP **422**. Overlaps return HTTP **409**, and the booking is declined.
-- **GET `/booking/confirmation/:id`:** Server-generated confirmation page for a saved demo booking. Unknown references return HTTP 404.
-- **GET `/booking/declined?reason=conflict`:** Server-generated decline page. Browser-form submissions are redirected to confirmation or decline with HTTP 303.
+- **`npm.ps1 cannot be loaded`**: use `npm.cmd` rather than `npm` in PowerShell.
+- **`Cannot find module 'express'`**: run `npm.cmd install` in the folder that contains `package.json`.
+- **`EADDRINUSE: address already in use :::8080`**: stop another instance with **Ctrl+C**, or run `$env:PORT=3000; npm.cmd start` and use http://localhost:3000.
+- **`Cannot connect to the server` in the booking form**: verify the terminal shows the server startup message and browse to http://localhost:8080, not directly to an HTML file.
+- **Old bookings disappeared**: this is expected; the app intentionally uses temporary memory instead of a database.
 
-### Rules
+## How the frontend and backend work together
 
-1. Room must be one of **Room 1 through Room 5**.
-2. Full name (2–80 characters), UH email, date, start time and end time are required.
-3. Accepted student emails end in `@cougarnet.uh.edu` or `@uh.edu` (case-insensitive).
-4. Date must be real and not earlier than the current date in the `America/Chicago` time zone. A same-day start must be later than the current Houston time.
-5. End time must be later than start time. This demo does not invent official opening hours or a maximum booking duration.
-6. Group size is optional (whole number 1–99); purpose is optional (120 characters maximum). These demo inputs do not constitute official room capacity rules.
-7. A request is declined when its time overlaps an existing booking for **the same room and date**. For example, 10:00–11:00 conflicts with 10:30–11:30, but not with 11:00–12:00.
+1. Express (`backend/app.js`) serves the files in `frontend/` from the root URL.
+2. The form in `roombooking.html` collects room, name, UH email, date, start time, end time, and optional details.
+3. `frontend/script.js` checks required fields and displays specific inline errors. It calls **GET `/api/availability`** when the student checks a time slot.
+4. When the student submits, the browser calls **POST `/api/bookings`**. Express parses the JSON body and calls `validateBooking()` in the backend, regardless of browser validation.
+5. `bookingStore.reserve()` checks for an existing overlapping reservation for the same room and date, then creates the new demo booking only if the slot is free.
+6. The UI displays success or an error, with a link to the server-rendered confirmation page. The server also supports URL-encoded HTML form submissions, which redirect to the relevant result page.
 
-Bookings live in a JavaScript array **in memory**. They disappear when the server is stopped or restarted. Nothing is saved to a database, and no real reservations are placed. Availability is always checked again at POST time because another request could arrive after an earlier GET availability check.
+### API routes
 
-## Test the website manually
+| Method | Route | Result |
+|---|---|---|
+| GET | `/api/rooms` | JSON list of five rooms |
+| GET | `/api/availability?room=Room%201&date=YYYY-MM-DD&startTime=10%3A00&endTime=11%3A00` | JSON `available: true/false`, or HTTP 400 for invalid fields |
+| POST | `/api/bookings` | HTTP 201 confirmed; 409 time conflict; 422 invalid fields |
+| GET | `/booking/confirmation/:id` | Server-rendered confirmation page; 404 if missing |
+| GET | `/booking/declined?reason=conflict` | Server-rendered decline page |
 
-1. Run `npm.cmd start`; open `http://localhost:8080/` and visit all four pages.
-2. Check the mobile Menu button at a narrow screen width and expand all five FAQs.
-3. Open **Book a Room**. Select **Room 1** and a **future date**, e.g. a date next week.
-4. Enter 10:00 AM to 11:00 AM (using the 24-hour field if shown), your UH email, and your name.
-5. Click **Check availability**. The room should be available before anyone reserves it.
-6. Click **Check & Submit**. The server should return a **Demo booking confirmed** message. Click **View confirmation page** to verify the GET confirmation route.
-7. Return to the form and request **Room 1**, same date, **10:30–11:30**. The server should decline it because the times overlap.
-8. Try **Room 2** for that same date/time. It should be accepted because it is a different room.
-9. Try **Room 1** from **11:00–12:00**. It should be accepted because it begins exactly when the original booking ends.
-10. Try blank fields, a Gmail address, a past date, and end time earlier than start time. Specific validation messages should appear. Valid fields should remain filled in.
-11. Restart the Node server. The previously reserved demo slots should show as available again.
+Example POST JSON:
 
-### Automated tests
+```json
+{
+  "room": "Room 1",
+  "date": "2027-01-12",
+  "startTime": "10:00",
+  "endTime": "11:00",
+  "fullName": "Test Student",
+  "email": "test@cougarnet.uh.edu",
+  "groupSize": 2,
+  "purpose": "Study group"
+}
+```
 
-After `npm.cmd install`:
+The sample date above is only an example; use a **future date** relative to when you run the server.
+
+### Validation and availability rules
+
+- Exactly **Room 1** through **Room 5** are supported.
+- Name: 2–80 characters; email: `@cougarnet.uh.edu` or `@uh.edu`.
+- Date must be a valid calendar date, not in the past in **America/Chicago**. Today's start time must be later than the current Houston time.
+- Start/end times must be valid 24-hour `HH:MM`, and the end must follow the start.
+- Group size and purpose are optional; if entered, group size is 1–99 and purpose is up to 120 characters.
+- Reservations overlap if they use the same room and date and their periods intersect. Example: **10:00–11:00** conflicts with **10:30–11:30**, but not with **11:00–12:00**.
+- Availability is rechecked on **POST**, because an earlier GET check is not a guarantee.
+- This simple in-memory approach assumes **one running Node.js process**; it is a classroom demonstration, not a production multi-server database.
+
+## Testing and debugging
+
+Run automated unit, site-integrity, and HTTP tests:
 
 ```powershell
 npm.cmd test
 ```
 
-The tests cover field validation, date/time restrictions, in-memory conflicts, correct HTTP status codes, GET availability, POST booking, page routing, JSON errors, and native HTML form redirects.
+The test files verify form validation, Houston-local dates, all five rooms, XSS-safe result page content, availability conflicts, adjacent bookings, static page links, HTML form handling, confirmation/decline pages, status codes, error handling, and GET/POST requests. The HTTP integration test runs when `npm install` has installed Express.
 
-## How to submit Phase 3 (GitHub URL — not the ZIP)
+### Manual end-to-end checklist
 
-Your instructor requires the **same local Git repository** used in Phase 2. If you already have that repository, copy the updated files from this ZIP into that repository folder, preserving the `frontend/`, `backend/`, and `tests/` directories. Do not replace its `.git` folder, and do not initialize a second repo inside it.
+- [ ] Start the server, open Home, FAQ, Book a Room, and References, and check that CSS/images load.
+- [ ] Shrink the browser; use the JavaScript mobile menu. Expand and collapse all five FAQs.
+- [ ] Choose Room 1 on a future date, 10:00–11:00. **Check availability** should say available.
+- [ ] Enter a valid UH email and full name; submit. The booking should confirm, and the confirmation page should load.
+- [ ] Repeat Room 1, same date, 10:30–11:30. It should decline due to overlap.
+- [ ] Try Room 2 at 10:30–11:30; it should confirm since it is a different room.
+- [ ] Try Room 1 at 11:00–12:00; it should confirm since it is adjacent rather than overlapping.
+- [ ] Try invalid email, missing fields, a past date, and end time before start time; inline errors should display without wiping other fields.
+- [ ] Stop and restart the server; the original Room 1 slot should be available again (in-memory storage).
 
-In the VS Code terminal of that Git repository, run:
+**Verification note:** Run `npm.cmd test` locally and check that the terminal reports **0 failures and 0 skipped tests** before final submission. A passing startup message alone does not prove that the entire booking workflow works.
+
+## Version control and Canvas submission
+
+This final phase **continues the existing Phase 2 / Phase 3 GitHub repository**. Do not create a separate repository or add a nested `.git` directory. Work in your original local Git checkout, preserve the earlier commit history, and make a commit for your final changes:
 
 ```powershell
 git status
-git add frontend backend tests README.md package.json package-lock.json .gitignore
-git commit -m "Implement Express room booking backend and validation"
+git add frontend backend tests README.md package.json .gitignore
+git commit -m "Finish front-end/backend integration and final documentation"
 git push
 ```
 
-If you have not yet linked your repository to GitHub, set up GitHub's repository remote first. If you use a branch other than your current default branch, push that branch as instructed by your teacher.
+If `package-lock.json` has been generated or changed and is tracked by Git, stage it too (`git add package-lock.json`). **Do not commit `node_modules/`**. Confirm on GitHub that the latest commit contains the final README and tests, then **submit only the GitHub repository URL on Canvas**.
 
-**Submit only your GitHub repository URL on Canvas.** The project ZIP is provided for transferring the completed files, not as the direct Canvas submission. Real Git commit history is created when you make commits locally; a downloaded ZIP does not contain earlier commit history. Commit work in sensible increments as you review and finish it.
+The README is in the **main project folder** (next to `package.json`), matching the instructor's required project structure. The GitHub repository root may contain this project as a single top-level directory; if so, open that directory to find the README.
 
-## Technologies and source notes
+## Sources and credits
 
-- HTML, CSS, and client-side JavaScript: pages, mobile navigation, FAQ accordion, input validation, `fetch` requests.
-- Node.js and Express 5: static file server, routes, JSON and URL-encoded body parsing, error handling.
-- Node.js built-in `node:test`: automated unit and integration tests; no testing framework dependency.
-- Visual direction comes from the Planning & Design PDF: red `#C8102E`, charcoal `#202124`, white and soft gray; Montserrat and Open Sans.
-- Photos are illustrative, externally hosted Unsplash images and **do not depict an actual new student center**. Credits and information/technical links are on `frontend/reference.html`.
-- Express documentation: https://expressjs.com/en/5x/guide/routing/ and https://expressjs.com/en/5x/guide/using-middleware/
+- Visual direction and page structure: CIS 2336 Planning & Design document (September 21, 2026).
+- HTML, CSS, and JavaScript technical references and remote-image attribution: `frontend/reference.html`.
+- Express routing and middleware: https://expressjs.com/en/5x/guide/routing.html and https://expressjs.com/en/5x/guide/using-middleware.html
+- README documentation approach: https://www.freecodecamp.org/news/how-to-write-a-good-readme-file/
 
-This project intentionally does not claim official UH operating hours, room policies, actual booking capacity, or live campus availability.
+The project does not claim official UH building hours, reservation policies, real rooms, or actual campus availability.
