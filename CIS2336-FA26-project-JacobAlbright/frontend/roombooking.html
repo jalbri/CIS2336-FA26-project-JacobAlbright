@@ -1,147 +1,42 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Choose one of five proposed study rooms and preview a validated room booking request.">
-    <title>Book a Room | UH Sugar Land Student Center</title>
-    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="styles.css">
-    <script src="script.js" defer></script>
-  </head>
-  <body data-page="booking">
-    <a class="skip-link" href="#main-content">Skip to main content</a>
-    <div class="concept-strip">
-      <div class="container">STUDENT-DESIGNED CONCEPT <span aria-hidden="true">•</span> NOT AN OFFICIAL UH WEBSITE</div>
-    </div>
-
-    <header class="site-header">
-      <div class="container nav-shell">
-        <a class="brand" href="index.html" aria-label="UH Sugar Land Student Center, homepage">
-          <span class="brand-mark" aria-hidden="true">UH</span>
-          <span class="brand-words"><strong>UH Sugar Land</strong><span>Student Center</span></span>
-        </a>
-        <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="primary-navigation" aria-expanded="false">
-          <span class="menu-label">Menu</span><span class="menu-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-        </button>
-        <nav class="site-nav" id="primary-navigation" aria-label="Primary navigation">
-          <a href="index.html">Home</a>
-          <a href="FAQ.html">FAQ</a>
-          <a class="active" aria-current="page" href="roombooking.html">Book a Room</a>
-          <a href="reference.html">References</a>
-        </nav>
-      </div>
-    </header>
-
-    <main id="main-content">
-      <section class="page-intro">
-        <div class="container">
-          <p class="eyebrow">YOUR SPACE, YOUR SCHEDULE</p>
-          <h1>Reserve a <em>Room</em></h1>
-          <p>Choose a room, enter your details, and review your request.</p>
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Check availability and submit a demo request for one of five proposed student center rooms.">
+  <title>Book a Room | UH Sugar Land Student Center</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><script src="script.js" defer></script>
+</head>
+<body data-page="booking">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="concept-strip"><div class="container">STUDENT-DESIGNED CONCEPT <span aria-hidden="true">•</span> NOT AN OFFICIAL UH WEBSITE</div></div>
+  <header class="site-header"><div class="container nav-shell"><a class="brand" href="index.html" aria-label="UH Sugar Land Student Center, homepage"><span class="brand-mark" aria-hidden="true">UH</span><span class="brand-words"><strong>UH Sugar Land</strong><span>Student Center</span></span></a><button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="primary-navigation" aria-expanded="false"><span class="menu-label">Menu</span><span class="menu-bars" aria-hidden="true"><i></i><i></i><i></i></span></button><nav class="site-nav" id="primary-navigation" aria-label="Primary navigation"><a href="index.html">Home</a><a href="FAQ.html">FAQ</a><a class="active" aria-current="page" href="roombooking.html">Book a Room</a><a href="reference.html">References</a></nav></div></header>
+  <main id="main-content">
+    <section class="page-intro"><div class="container"><p class="eyebrow">YOUR SPACE, YOUR SCHEDULE</p><h1>Reserve a <em>Room</em></h1><p>Choose a room, check availability, and submit your demo booking request.</p></div></section>
+    <section class="section booking-section"><div class="container"><div class="status-note"><span class="status-note-symbol" aria-hidden="true">i</span><div><strong>Class-project booking demo.</strong> The Express server checks availability and stores requests in memory while it is running. Nothing here reserves a real UH room, and bookings disappear when the demo server restarts.</div></div>
+      <form id="booking-form" class="booking-form" action="/api/bookings" method="post" novalidate>
+        <fieldset class="room-fieldset" aria-describedby="room-help room-error"><legend class="form-section-title"><span class="step-number">1</span> Choose your room</legend><p class="form-section-subtitle" id="room-help">Select one of the five planned room options.</p>
+          <div class="room-grid">
+            <label class="room-option"><input type="radio" name="room" value="Room 1" required><span class="room-card-content"><span class="room-top"><span class="room-num">01</span><span class="radio-look" aria-hidden="true"></span></span><strong>Room 1</strong><span class="room-type">Quiet study</span><span class="room-size">Small group</span></span></label>
+            <label class="room-option"><input type="radio" name="room" value="Room 2"><span class="room-card-content"><span class="room-top"><span class="room-num">02</span><span class="radio-look" aria-hidden="true"></span></span><strong>Room 2</strong><span class="room-type">Quiet study</span><span class="room-size">Small group</span></span></label>
+            <label class="room-option"><input type="radio" name="room" value="Room 3"><span class="room-card-content"><span class="room-top"><span class="room-num">03</span><span class="radio-look" aria-hidden="true"></span></span><strong>Room 3</strong><span class="room-type">Collaboration</span><span class="room-size">Medium group</span></span></label>
+            <label class="room-option"><input type="radio" name="room" value="Room 4"><span class="room-card-content"><span class="room-top"><span class="room-num">04</span><span class="radio-look" aria-hidden="true"></span></span><strong>Room 4</strong><span class="room-type">Meeting space</span><span class="room-size">Medium group</span></span></label>
+            <label class="room-option"><input type="radio" name="room" value="Room 5"><span class="room-card-content"><span class="room-top"><span class="room-num">05</span><span class="radio-look" aria-hidden="true"></span></span><strong>Room 5</strong><span class="room-type">Media / presentation</span><span class="room-size">Medium group</span></span></label>
+          </div><p class="field-error" id="room-error" aria-live="polite"></p>
+        </fieldset>
+        <div class="booking-details"><div class="booking-fields"><h2 class="form-section-title"><span class="step-number">2</span> Add your details</h2><p class="form-section-subtitle">Fields marked <span class="required-star">*</span> are required.</p>
+          <div class="field-grid"><div class="form-field"><label for="full-name">Full name <span class="required-star">*</span></label><input id="full-name" name="fullName" type="text" autocomplete="name" maxlength="80" required aria-describedby="name-error" placeholder="Your full name"><p class="field-error" id="name-error" aria-live="polite"></p></div>
+          <div class="form-field"><label for="uh-email">UH email <span class="required-star">*</span></label><input id="uh-email" name="email" type="email" autocomplete="email" maxlength="120" required aria-describedby="email-error email-help" placeholder="you@cougarnet.uh.edu"><p class="field-hint" id="email-help">Use a @cougarnet.uh.edu or @uh.edu address.</p><p class="field-error" id="email-error" aria-live="polite"></p></div>
+          <div class="form-field"><label for="booking-date">Date <span class="required-star">*</span></label><input id="booking-date" name="date" type="date" required aria-describedby="date-error"><p class="field-error" id="date-error" aria-live="polite"></p></div>
+          <div class="form-field form-field-spacer" aria-hidden="true"></div>
+          <div class="form-field"><label for="start-time">Start time <span class="required-star">*</span></label><input id="start-time" name="startTime" type="time" required aria-describedby="start-error"><p class="field-error" id="start-error" aria-live="polite"></p></div>
+          <div class="form-field"><label for="end-time">End time <span class="required-star">*</span></label><input id="end-time" name="endTime" type="time" required aria-describedby="end-error"><p class="field-error" id="end-error" aria-live="polite"></p></div>
+          <div class="form-field"><label for="group-size">Group size <span class="optional-text">(optional)</span></label><input id="group-size" name="groupSize" type="number" min="1" max="99" step="1" inputmode="numeric" placeholder="Number of people" aria-describedby="group-error"><p class="field-error" id="group-error" aria-live="polite"></p></div>
+          <div class="form-field"><label for="purpose">Purpose <span class="optional-text">(optional)</span></label><input id="purpose" name="purpose" type="text" maxlength="120" placeholder="e.g., Group study session" aria-describedby="purpose-error"><p class="field-error" id="purpose-error" aria-live="polite"></p></div></div>
+          <div class="button-row"><button class="button button-outline" type="button" id="check-availability">Check availability</button><button class="button button-primary submit-button" type="submit">Check &amp; Submit <span aria-hidden="true">↗</span></button></div><p class="submit-disclaimer">Availability is checked again when you submit. This is a demo service, not an official UH reservation.</p>
         </div>
-      </section>
-
-      <section class="section booking-section">
-        <div class="container">
-          <div class="status-note"><span class="status-note-symbol" aria-hidden="true">i</span>
-            <div><strong>Front-end preview only.</strong> This form validates your information, but does not check live room availability, store requests, or reserve a room. Backend integration is a later phase.</div>
-          </div>
-
-          <form id="booking-form" class="booking-form" novalidate>
-            <fieldset class="room-fieldset" aria-describedby="room-help room-error">
-              <legend class="form-section-title"><span class="step-number">1</span> Choose your room</legend>
-              <p class="form-section-subtitle" id="room-help">Select one of the five planned room options.</p>
-              <div class="room-grid">
-                <label class="room-option"><input type="radio" name="room" value="Room 1" required><span class="room-card-content"><span class="room-top"><span class="room-num">01</span><span class="radio-look" aria-hidden="true"></span></span><strong>Room 1</strong><span class="room-type">Quiet study</span><span class="room-size">Small group</span></span></label>
-                <label class="room-option"><input type="radio" name="room" value="Room 2"><span class="room-card-content"><span class="room-top"><span class="room-num">02</span><span class="radio-look" aria-hidden="true"></span></span><strong>Room 2</strong><span class="room-type">Quiet study</span><span class="room-size">Small group</span></span></label>
-                <label class="room-option"><input type="radio" name="room" value="Room 3"><span class="room-card-content"><span class="room-top"><span class="room-num">03</span><span class="radio-look" aria-hidden="true"></span></span><strong>Room 3</strong><span class="room-type">Collaboration</span><span class="room-size">Medium group</span></span></label>
-                <label class="room-option"><input type="radio" name="room" value="Room 4"><span class="room-card-content"><span class="room-top"><span class="room-num">04</span><span class="radio-look" aria-hidden="true"></span></span><strong>Room 4</strong><span class="room-type">Meeting space</span><span class="room-size">Medium group</span></span></label>
-                <label class="room-option"><input type="radio" name="room" value="Room 5"><span class="room-card-content"><span class="room-top"><span class="room-num">05</span><span class="radio-look" aria-hidden="true"></span></span><strong>Room 5</strong><span class="room-type">Media / presentation</span><span class="room-size">Medium group</span></span></label>
-              </div>
-              <p class="field-error" id="room-error" aria-live="polite"></p>
-            </fieldset>
-
-            <div class="booking-details">
-              <div class="booking-fields">
-                <h2 class="form-section-title"><span class="step-number">2</span> Add your details</h2>
-                <p class="form-section-subtitle">Fields marked <span class="required-star">*</span> are required.</p>
-                <div class="field-grid">
-                  <div class="form-field">
-                    <label for="full-name">Full name <span class="required-star">*</span></label><input id="full-name" name="fullName" type="text" autocomplete="name" maxlength="80" required aria-describedby="name-error" placeholder="Your full name">
-                    <p class="field-error" id="name-error" aria-live="polite"></p>
-                  </div>
-                  <div class="form-field">
-                    <label for="uh-email">UH email <span class="required-star">*</span></label><input id="uh-email" name="email" type="email" autocomplete="email" maxlength="120" required aria-describedby="email-error email-help" placeholder="you@cougarnet.uh.edu">
-                    <p class="field-hint" id="email-help">Use a @cougarnet.uh.edu or @uh.edu address.</p>
-                    <p class="field-error" id="email-error" aria-live="polite"></p>
-                  </div>
-                  <div class="form-field">
-                    <label for="booking-date">Date <span class="required-star">*</span></label><input id="booking-date" name="date" type="date" required aria-describedby="date-error">
-                    <p class="field-error" id="date-error" aria-live="polite"></p>
-                  </div>
-                  <div class="form-field form-field-spacer" aria-hidden="true"></div>
-
-                  <div class="form-field">
-                    <label for="start-time">Start time <span class="required-star">*</span></label><input id="start-time" name="startTime" type="time" required aria-describedby="start-error">
-                    <p class="field-error" id="start-error" aria-live="polite"></p>
-                  </div>
-                  <div class="form-field">
-                    <label for="end-time">End time <span class="required-star">*</span></label><input id="end-time" name="endTime" type="time" required aria-describedby="end-error">
-                    <p class="field-error" id="end-error" aria-live="polite"></p>
-                  </div>
-                  <div class="form-field">
-                    <label for="group-size">Group size <span class="optional-text">(optional)</span></label><input id="group-size" name="groupSize" type="number" min="1" step="1" inputmode="numeric" placeholder="Number of people" aria-describedby="group-error">
-                    <p class="field-error" id="group-error" aria-live="polite"></p>
-                  </div>
-                  <div class="form-field">
-                    <label for="purpose">Purpose <span class="optional-text">(optional)</span></label><input id="purpose" name="purpose" type="text" maxlength="120" placeholder="e.g., Group study session" aria-describedby="purpose-error">
-                    <p class="field-error" id="purpose-error" aria-live="polite"></p>
-                  </div>
-                </div>
-
-                <button class="button button-primary submit-button" type="submit">Check &amp; Submit <span aria-hidden="true">↗</span></button>
-                <p class="submit-disclaimer">No information leaves your browser during this front-end preview.</p>
-              </div>
-              <aside class="booking-aside"><img src="https://images.unsplash.com/photo-1754607812143-12d421b1db11?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="An empty, furnished university study space" width="600" height="380" loading="lazy">
-                <div class="aside-body">
-                  <p class="eyebrow red">NEED HELP CHOOSING?</p>
-                  <h3>A space for every kind of work.</h3>
-                  <p>Rooms 1–2 are designed for quieter sessions. Rooms 3–4 focus on collaboration and meetings, while Room 5 supports presentations.</p><a class="text-link" href="FAQ.html">Read booking FAQs <span aria-hidden="true">→</span></a>
-                </div>
-              </aside>
-            </div>
-            <section class="booking-result" id="booking-result" aria-live="polite" aria-atomic="true" tabindex="-1" hidden></section>
-          </form>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <div class="container footer-grid">
-        <div>
-          <p class="footer-brand">UH Sugar Land <span>Student Center</span></p>
-          <p>Student-designed concept website for CIS 2336. Not affiliated with an active UH room reservation service.</p>
-        </div>
-        <div>
-          <h2>Explore</h2>
-          <div class="footer-links">
-            <a href="index.html">Home</a>
-            <a href="FAQ.html">FAQ</a>
-            <a href="roombooking.html">Book a Room</a>
-            <a href="reference.html">References</a>
-          </div>
-        </div>
-        <div>
-          <h2>Developer Contact</h2>
-          <p>Jacob Albright</p>
-          <p class="footer-email"><a href="mailto:jlalbright@CougarNet.UH.EDU">jlalbright@CougarNet.UH.EDU</a></p>
-        </div>
-      </div>
-      <div class="container footer-bottom">
-        <span>© <span data-year>2026</span> UH Sugar Land Student Center • Student concept</span>
-        <a href="reference.html">Sources &amp; credits</a>
-      </div>
-    </footer>
-  </body>
+        <aside class="booking-aside"><img src="https://images.unsplash.com/photo-1754607812143-12d421b1db11?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="An empty, furnished university study space" width="600" height="380" loading="lazy"><div class="aside-body"><p class="eyebrow red">NEED HELP CHOOSING?</p><h3>A space for every kind of work.</h3><p>Rooms 1–2 are designed for quieter sessions. Rooms 3–4 focus on collaboration and meetings, while Room 5 supports presentations.</p><a class="text-link" href="FAQ.html">Read booking FAQs <span aria-hidden="true">→</span></a></div></aside></div>
+        <section class="booking-result" id="booking-result" aria-live="polite" aria-atomic="true" tabindex="-1" hidden></section>
+      </form>
+    </div></section>
+  </main>
+  <footer class="site-footer"><div class="container footer-grid"><div><p class="footer-brand">UH Sugar Land <span>Student Center</span></p><p>Student-designed concept website for CIS 2336. Not affiliated with an active UH room reservation service.</p></div><div><h2>Explore</h2><div class="footer-links"><a href="index.html">Home</a><a href="FAQ.html">FAQ</a><a href="roombooking.html">Book a Room</a><a href="reference.html">References</a></div></div><div><h2>Developer Contact</h2><p>Jacob Albright</p><p class="footer-email"><a href="mailto:jlalbright@CougarNet.UH.EDU">jlalbright@CougarNet.UH.EDU</a></p></div></div><div class="container footer-bottom"><span>© <span data-year>2026</span> UH Sugar Land Student Center • Student concept</span><a href="reference.html">Sources &amp; credits</a></div></footer>
+</body>
 </html>

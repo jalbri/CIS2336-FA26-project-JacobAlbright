@@ -1,7 +1,7 @@
 /*
   UH Sugar Land Student Center — CIS 2336 front-end JavaScript.
-  Handles mobile navigation, accessible FAQ accordions, and form validation.
-  No network requests or actual room bookings happen in this phase.
+  Handles mobile navigation, accessible FAQ accordions, form validation,
+  GET availability checks, and POST requests to the Express demo backend.
 */
 'use strict';
 
@@ -16,7 +16,6 @@ function initializeNavigation() {
     toggle.setAttribute('aria-expanded', 'false');
     toggle.setAttribute('aria-label', 'Open navigation menu');
   }
-
   toggle.addEventListener('click', () => {
     const isOpen = toggle.getAttribute('aria-expanded') === 'true';
     if (isOpen) {
@@ -27,16 +26,13 @@ function initializeNavigation() {
       toggle.setAttribute('aria-label', 'Close navigation menu');
     }
   });
-
   nav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
-
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && nav.classList.contains('is-open')) {
       closeMenu();
       toggle.focus();
     }
   });
-
   window.addEventListener('resize', () => {
     if (window.innerWidth > 780) closeMenu();
   });
@@ -62,12 +58,17 @@ function initializeFaq() {
   });
 }
 
+function houstonNow() {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  }).formatToParts(new Date());
+  const value = type => parts.find(part => part.type === type).value;
+  return { date: `${value('year')}-${value('month')}-${value('day')}`, time: `${value('hour')}:${value('minute')}` };
+}
+
 function todayLocalDate() {
-  const now = new Date();
-  const year = String(now.getFullYear());
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  return houstonNow().date;
 }
 
 function validDateString(dateString) {
@@ -88,6 +89,8 @@ function initializeBooking() {
   if (!form) return;
   const dateInput = document.getElementById('booking-date');
   const result = document.getElementById('booking-result');
+  const submitButton = form.querySelector('button[type="submit"]');
+  const availabilityButton = document.getElementById('check-availability');
   const fields = {
     fullName: document.getElementById('full-name'),
     email: document.getElementById('uh-email'),
@@ -107,117 +110,199 @@ function initializeBooking() {
     groupSize: document.getElementById('group-error'),
     purpose: document.getElementById('purpose-error')
   };
-
+  let busy = false;
+  let editVersion = 0;
   dateInput.min = todayLocalDate();
 
   function setError(key, message) {
+    if (!errors[key]) return;
     errors[key].textContent = message || '';
-    if (key === 'room') {
-      form.querySelectorAll('input[name="room"]').forEach(radio => {
-        if (message) radio.setAttribute('aria-invalid', 'true');
-        else radio.removeAttribute('aria-invalid');
-      });
-    } else if (fields[key]) {
-      if (message) fields[key].setAttribute('aria-invalid', 'true');
-      else fields[key].removeAttribute('aria-invalid');
-    }
+    const elements = key === 'room' ? form.querySelectorAll('input[name="room"]') : [fields[key]];
+    elements.forEach(element => {
+      if (!element) return;
+      if (message) element.setAttribute('aria-invalid', 'true');
+      else element.removeAttribute('aria-invalid');
+    });
   }
 
   function clearResult() {
     result.hidden = true;
+    result.classList.remove('result-available', 'result-unavailable', 'result-confirmed', 'result-error');
     result.replaceChildren();
   }
 
-  form.addEventListener('input', event => {
-    const name = event.target.name;
-    if (name && errors[name]) setError(name, '');
+  function displayResult(kind, title, description, slot, link) {
     clearResult();
-  });
-
-  form.addEventListener('change', event => {
-    const name = event.target.name;
-    if (name && errors[name]) setError(name, '');
-    clearResult();
-  });
-
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    clearResult();
-    Object.keys(errors).forEach(key => setError(key, ''));
-
-    // Validate each field and show an inline message next to the problem.
-    const selectedRoom = form.querySelector('input[name="room"]:checked');
-    const fullName = fields.fullName.value.trim();
-    const email = fields.email.value.trim();
-    const date = fields.date.value;
-    const startTime = fields.startTime.value;
-    const endTime = fields.endTime.value;
-    const groupSize = fields.groupSize.value.trim();
-    const purpose = fields.purpose.value.trim();
-
-    if (!selectedRoom) setError('room', 'Choose one room before continuing.');
-    if (fullName.length < 2) setError('fullName', 'Enter your full name (at least 2 characters).');
-    if (!email) {
-      setError('email', 'Enter your UH email address.');
-    } else if (!fields.email.validity.valid || !/^[^\s@]+@(?:cougarnet\.)?uh\.edu$/i.test(email)) {
-      setError('email', 'Use a valid @cougarnet.uh.edu or @uh.edu address.');
-    }
-    if (!date) {
-      setError('date', 'Choose a reservation date.');
-    } else if (!validDateString(date) || date < todayLocalDate()) {
-      setError('date', 'Choose a valid date that is today or later.');
-    }
-
-    if (!validTimeString(startTime)) setError('startTime', 'Choose a valid start time.');
-    if (!validTimeString(endTime)) {
-      setError('endTime', 'Choose a valid end time.');
-    } else if (validTimeString(startTime) && endTime <= startTime) {
-      setError('endTime', 'End time must be later than start time.');
-    }
-    // A same-day request must not start in the past.
-    if (date === todayLocalDate() && validTimeString(startTime)) {
-      const now = new Date();
-      const currentMinutes = now.getHours() * 60 + now.getMinutes();
-      const [hours, minutes] = startTime.split(':').map(Number);
-      if (hours * 60 + minutes <= currentMinutes) {
-        setError('startTime', 'Choose a start time later than the current time.');
+    result.classList.add(`result-${kind}`);
+    const heading = document.createElement('h3');
+    heading.textContent = title;
+    const message = document.createElement('p');
+    message.textContent = description;
+    result.append(heading, message);
+    if (slot) {
+      const summary = document.createElement('dl');
+      for (const [label, value] of [
+        ['Room', slot.room], ['Date', slot.date], ['Time (Houston)', `${slot.startTime}–${slot.endTime}`]
+      ]) {
+        const container = document.createElement('div');
+        const term = document.createElement('dt');
+        term.textContent = label;
+        const detail = document.createElement('dd');
+        detail.textContent = value;
+        container.append(term, detail);
+        summary.append(container);
       }
+      result.append(summary);
     }
-
-    if (groupSize && (!/^\d+$/.test(groupSize) || Number(groupSize) < 1 || !Number.isSafeInteger(Number(groupSize)))) {
-      setError('groupSize', 'Enter a whole number of at least 1.');
+    if (link && /^\/booking\/confirmation\/[0-9a-f-]{36}$/.test(link)) {
+      const detailsLink = document.createElement('a');
+      detailsLink.className = 'button button-primary result-link';
+      detailsLink.href = link;
+      detailsLink.textContent = 'View confirmation page';
+      result.append(detailsLink);
     }
-    if (purpose.length > 120) setError('purpose', 'Keep the purpose within 120 characters.');
-
-    const firstError = Object.keys(errors).find(key => errors[key].textContent);
-    if (firstError) {
-      const target = firstError === 'room' ? form.querySelector('input[name="room"]') : fields[firstError];
-      if (target) target.focus();
-      return;
-    }
-
-    // This is deliberately a PREVIEW. The backend will later handle POST requests,
-    // check existing bookings for conflicts, and decide availability.
-    const label = selectedRoom.value;
-    const readableDate = new Date(`${date}T12:00:00`).toLocaleDateString('en-US', {
-      year: 'numeric', month: 'long', day: 'numeric'
-    });
-    const readableTime = time => new Date(`2000-01-01T${time}:00`).toLocaleTimeString('en-US', {
-      hour: 'numeric', minute: '2-digit'
-    });
-
-    result.innerHTML = '<h3>Request details validated</h3>' +
-      '<p>Your information passed the front-end checks. <strong>This is not a confirmed booking.</strong> ' +
-      'Live room availability and reservation approval will be added with the Node.js backend.</p>' +
-      '<dl><div><dt>Room</dt><dd id="summary-room"></dd></div>' +
-      '<div><dt>Date</dt><dd id="summary-date"></dd></div>' +
-      '<div><dt>Time</dt><dd id="summary-time"></dd></div></dl>';
-    // User-entered content is inserted as text, never interpreted as HTML.
-    result.querySelector('#summary-room').textContent = label;
-    result.querySelector('#summary-date').textContent = readableDate;
-    result.querySelector('#summary-time').textContent = `${readableTime(startTime)} – ${readableTime(endTime)}`;
     result.hidden = false;
     result.focus();
+  }
+
+  function getSlot() {
+    return {
+      room: form.querySelector('input[name="room"]:checked')?.value || '',
+      date: fields.date.value,
+      startTime: fields.startTime.value,
+      endTime: fields.endTime.value
+    };
+  }
+
+  // Re-check slot fields even for a standalone GET availability request.
+  function validateSlot() {
+    Object.keys(errors).forEach(key => setError(key, ''));
+    const slot = getSlot();
+    const now = houstonNow();
+    if (!slot.room) setError('room', 'Choose one room before continuing.');
+    if (!slot.date || !validDateString(slot.date) || slot.date < now.date) {
+      setError('date', 'Choose a valid date that is today or later.');
+    }
+    if (!validTimeString(slot.startTime)) setError('startTime', 'Choose a valid start time.');
+    if (!validTimeString(slot.endTime)) setError('endTime', 'Choose a valid end time.');
+    else if (validTimeString(slot.startTime) && slot.endTime <= slot.startTime) {
+      setError('endTime', 'End time must be later than start time.');
+    }
+    if (slot.date === now.date && validTimeString(slot.startTime) && slot.startTime <= now.time) {
+      setError('startTime', 'Choose a start time later than the current time in Houston.');
+    }
+    return Object.values(errors).some(node => node.textContent) ? null : slot;
+  }
+
+  function validateSubmission() {
+    const slot = validateSlot();
+    if (!slot) return null;
+    const fullName = fields.fullName.value.trim();
+    const email = fields.email.value.trim();
+    const groupSize = fields.groupSize.value.trim();
+    const purpose = fields.purpose.value.trim();
+    if (fullName.length < 2 || fullName.length > 80) setError('fullName', 'Enter your name (2–80 characters).');
+    if (!email || !fields.email.validity.valid || email.length > 120 ||
+        !/^[^\s@]+@(?:cougarnet\.)?uh\.edu$/i.test(email)) {
+      setError('email', 'Use a valid @cougarnet.uh.edu or @uh.edu address.');
+    }
+    if (groupSize && (!/^\d+$/.test(groupSize) || Number(groupSize) < 1 || Number(groupSize) > 99)) {
+      setError('groupSize', 'Enter a whole number between 1 and 99.');
+    }
+    if (purpose.length > 120) setError('purpose', 'Keep the purpose within 120 characters.');
+    return Object.values(errors).some(node => node.textContent) ? null :
+      { ...slot, fullName, email, groupSize, purpose };
+  }
+
+  function focusFirstError() {
+    const key = Object.keys(errors).find(name => errors[name].textContent);
+    if (key) (key === 'room' ? form.querySelector('input[name="room"]') : fields[key]).focus();
+  }
+
+  function applyServerErrors(serverErrors = {}) {
+    for (const [key, message] of Object.entries(serverErrors)) setError(key, message);
+    focusFirstError();
+  }
+
+  async function request(url, options = {}) {
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}) },
+      ...options
+    });
+    const data = await response.json();
+    return { response, data };
+  }
+
+  function setBusy(value) {
+    busy = value;
+    submitButton.disabled = value;
+    availabilityButton.disabled = value;
+    submitButton.textContent = value ? 'Checking request…' : 'Check & Submit ↗';
+    availabilityButton.textContent = value ? 'Checking…' : 'Check availability';
+  }
+
+  form.addEventListener('input', event => {
+    if (event.target.name && errors[event.target.name]) setError(event.target.name, '');
+    editVersion++;
+    clearResult();
+  });
+  form.addEventListener('change', event => {
+    if (event.target.name && errors[event.target.name]) setError(event.target.name, '');
+    editVersion++;
+    clearResult();
+  });
+
+  availabilityButton.addEventListener('click', async () => {
+    if (busy) return;
+    clearResult();
+    const slot = validateSlot();
+    if (!slot) return focusFirstError();
+    const version = editVersion;
+    setBusy(true);
+    try {
+      const { response, data } = await request(`/api/availability?${new URLSearchParams(slot)}`);
+      if (editVersion !== version) return;
+      if (!response.ok) {
+        applyServerErrors(data.errors);
+        displayResult('error', 'Could not check availability', data.message || 'Check the entered details.');
+      } else if (data.available) {
+        displayResult('available', 'Room available right now', data.message, slot);
+      } else {
+        displayResult('unavailable', 'Room not available', data.message, slot);
+      }
+    } catch (_error) {
+      if (editVersion === version) displayResult('error', 'Cannot connect to the server',
+        'Run this website with npm start and open http://localhost:8080.');
+    } finally { setBusy(false); }
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (busy) return;
+    clearResult();
+    const booking = validateSubmission();
+    if (!booking) return focusFirstError();
+    const version = editVersion;
+    setBusy(true);
+    try {
+      const { response, data } = await request('/api/bookings', {
+        method: 'POST', body: JSON.stringify(booking)
+      });
+      if (version !== editVersion) return;
+      if (response.status === 201) {
+        displayResult('confirmed', 'Demo booking confirmed',
+          'Your request was saved to the running demo server. This is not a real UH reservation. ' +
+          'The booking will be lost when the server restarts.', data.booking, data.confirmationUrl);
+      } else if (response.status === 409) {
+        displayResult('unavailable', 'Booking declined', data.message, booking);
+      } else {
+        applyServerErrors(data.errors);
+        displayResult('error', 'Request could not be completed', data.message || 'Please check the form.');
+      }
+    } catch (_error) {
+      if (editVersion === version) displayResult('error', 'Cannot connect to the server',
+        'Open the site through npm start at http://localhost:8080. No booking was confirmed.');
+    } finally { setBusy(false); }
   });
 }
 
